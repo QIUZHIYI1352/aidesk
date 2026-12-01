@@ -1,5 +1,5 @@
 {
-  "knowledge_path": "data/knowledge.csv",
+  "knowledge_path": "examples/gas/knowledge.csv",
   "audit_path": "state/audit.jsonl",
   "llm": {
     "enabled": false,

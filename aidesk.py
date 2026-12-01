@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""gasdesk —— 零依赖的合规 AI 客服引擎（单文件）。
+"""aidesk —— 零依赖的合规 AI 客服引擎（单文件）。
 
 只用 Python 3.10+ 标准库：
 - 知识库：CSV（分类/标准问题/标准答案/出处/应急标记/转人工标记/更新日期/确认状态）
@@ -9,14 +9,14 @@
 - 合规：应急固定话术、风险问题拒答转人工、情绪/连续未命中转人工、全程留痕
 
 用法：
-    python gasdesk.py selftest            # 离线自检（不联网）
-    python gasdesk.py ask "怎么缴费"       # 单条提问
-    python gasdesk.py chat                # 交互式对话
-    python gasdesk.py serve               # 启动 Web 演示与 HTTP API（见 webui.py）
+    python aidesk.py selftest            # 离线自检（不联网）
+    python aidesk.py ask "怎么缴费"       # 单条提问
+    python aidesk.py chat                # 交互式对话
+    python aidesk.py serve               # 启动 Web 演示与 HTTP API（见 webui.py）
 
 配置：同目录 config.json（参考 config.example.json），可用环境变量覆盖：
-    GASDESK_CONFIG  配置文件路径
-    GASDESK_LLM_BASE_URL / GASDESK_LLM_API_KEY / GASDESK_LLM_MODEL
+    AIDESK_CONFIG  配置文件路径
+    AIDESK_LLM_BASE_URL / AIDESK_LLM_API_KEY / AIDESK_LLM_MODEL
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CST = timezone(timedelta(hours=8))
 
 DEFAULT_CONFIG = {
-    "knowledge_path": "data/knowledge.csv",
+    "knowledge_path": "examples/gas/knowledge.csv",
     "audit_path": "state/audit.jsonl",
     "llm": {"enabled": False, "base_url": "", "api_key": "", "model": "", "timeout": 30},
     "retrieval": {"top_k": 3, "min_score": 0.18},
@@ -67,7 +67,7 @@ def bigrams(text: str) -> set:
 
 def load_config(path: str | None = None) -> dict:
     cfg = json.loads(json.dumps(DEFAULT_CONFIG))
-    path = path or os.environ.get("GASDESK_CONFIG") or os.path.join(BASE_DIR, "config.json")
+    path = path or os.environ.get("AIDESK_CONFIG") or os.path.join(BASE_DIR, "config.json")
     if os.path.isfile(path):
         with open(path, encoding="utf-8") as f:
             user_cfg = json.load(f)
@@ -77,9 +77,9 @@ def load_config(path: str | None = None) -> dict:
             else:
                 cfg[k] = v
     llm = cfg["llm"]
-    for env_key, cfg_key in (("GASDESK_LLM_BASE_URL", "base_url"),
-                             ("GASDESK_LLM_API_KEY", "api_key"),
-                             ("GASDESK_LLM_MODEL", "model")):
+    for env_key, cfg_key in (("AIDESK_LLM_BASE_URL", "base_url"),
+                             ("AIDESK_LLM_API_KEY", "api_key"),
+                             ("AIDESK_LLM_MODEL", "model")):
         if os.environ.get(env_key):
             llm[cfg_key] = os.environ[env_key]
             llm["enabled"] = True
@@ -260,7 +260,7 @@ def main(argv):
         r = engine.handle("cli", q)
         print(json.dumps(r, ensure_ascii=False, indent=2))
     elif cmd == "chat":
-        print("gasdesk 交互模式（输入 exit 退出，'人工'测试转人工）")
+        print("aidesk 交互模式（输入 exit 退出，'人工'测试转人工）")
         while True:
             try:
                 q = input("\n你> ").strip()

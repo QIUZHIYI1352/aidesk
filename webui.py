@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""gasdesk 可选 Web 层：演示聊天页 + HTTP API + 微信公众号接入示例。仅用标准库。
+"""aidesk 可选 Web 层：演示聊天页 + HTTP API + 微信公众号接入示例。仅用标准库。
 
-    python gasdesk.py serve            # 默认 127.0.0.1:8787
-    GASDESK_PORT=8080 python gasdesk.py serve
+    python aidesk.py serve            # 默认 127.0.0.1:8787
+    AIDESK_PORT=8080 python aidesk.py serve
 
 路由：
     GET  /            演示聊天页
@@ -23,7 +23,7 @@ from urllib.parse import urlparse, parse_qs
 
 DEMO_HTML = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>gasdesk 演示</title>
+<title>aidesk 演示</title>
 <style>
 body{font-family:system-ui,'Microsoft YaHei',sans-serif;max-width:720px;margin:24px auto;padding:0 12px;background:#f6f4ef;color:#222}
 h1{font-size:20px} .tip{color:#777;font-size:13px}
@@ -34,7 +34,7 @@ h1{font-size:20px} .tip{color:#777;font-size:13px}
 input{flex:1;padding:10px;border:1px solid #ccc;border-radius:6px;font-size:14px}
 button{padding:10px 18px;border:0;border-radius:6px;background:#a03028;color:#fff;cursor:pointer}
 </style></head><body>
-<h1>gasdesk · 合规 AI 客服演示</h1>
+<h1>aidesk · 合规 AI 客服演示</h1>
 <p class="tip">纯检索/LLM 由配置决定。试试：怎么缴费 ｜ 怀疑燃气泄漏 ｜ 我要退款 ｜ 人工</p>
 <div id="log"></div>
 <div id="bar"><input id="q" placeholder="输入问题，回车发送" autofocus><button onclick="send()">发送</button></div>
@@ -126,10 +126,10 @@ def make_handler(engine):
 
 
 def serve(engine, host=None, port=None):
-    host = host or os.environ.get("GASDESK_HOST", "127.0.0.1")
-    port = port or int(os.environ.get("GASDESK_PORT", "8787"))
+    host = host or os.environ.get("AIDESK_HOST", "127.0.0.1")
+    port = port or int(os.environ.get("AIDESK_PORT", "8787"))
     server = ThreadingHTTPServer((host, port), make_handler(engine))
-    print(f"gasdesk 演示页: http://{host}:{port}/  （Ctrl+C 停止）")
+    print(f"aidesk 演示页: http://{host}:{port}/  （Ctrl+C 停止）")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""gasdesk 离线自检：不联网、不依赖 LLM，验证检索与全部合规规则。
+"""aidesk 离线自检：不联网、不依赖 LLM，验证检索与全部合规规则。
 
-    python gasdesk.py selftest
+    python aidesk.py selftest
 退出码 0 = 全过，1 = 有失败项。
 """
 from __future__ import annotations
@@ -15,11 +15,11 @@ import tempfile
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE_DIR)
 
-import gasdesk  # noqa: E402
+import aidesk  # noqa: E402
 
 
 def run() -> int:
-    tmp = tempfile.mkdtemp(prefix="gasdesk-test-")
+    tmp = tempfile.mkdtemp(prefix="aidesk-test-")
     passed, failed = [], []
 
     def check(name, cond):
@@ -27,11 +27,11 @@ def run() -> int:
         print(("  PASS " if cond else "  FAIL ") + name)
 
     try:
-        cfg = gasdesk.load_config(os.path.join(BASE_DIR, "config.example.json"))
-        cfg["knowledge_path"] = os.path.join(BASE_DIR, "data", "knowledge.csv")
+        cfg = aidesk.load_config(os.path.join(BASE_DIR, "config.example.json"))
+        cfg["knowledge_path"] = os.path.join(BASE_DIR, "examples", "gas", "knowledge.csv")
         cfg["audit_path"] = os.path.join(tmp, "audit.jsonl")
         cfg["llm"]["enabled"] = False
-        engine = gasdesk.Engine(cfg)
+        engine = aidesk.Engine(cfg)
 
         print("[知识库]")
         check("知识库条目 >= 8", len(engine.kb.items) >= 8)
@@ -72,6 +72,16 @@ def run() -> int:
 
         print("[摘要]")
         check("会话摘要可取", isinstance(engine.summary("t6"), str) and len(engine.summary("t6")) > 0)
+
+        print("[物业示例知识库]")
+        cfg2 = json.loads(json.dumps(cfg))
+        cfg2["knowledge_path"] = os.path.join(BASE_DIR, "examples", "property", "knowledge.csv")
+        engine2 = aidesk.Engine(cfg2)
+        check("物业知识库条目 >= 8", len(engine2.kb.items) >= 8)
+        r = engine2.handle("p1", "电梯困人怎么办")
+        check("电梯困人走应急固定话术并转人工", r["mode"] == "emergency" and r["handoff"])
+        r = engine2.handle("p1", "门禁卡丢了")
+        check("物业常规问题命中", r["mode"] == "retrieval" and any("门禁" in ref["question"] for ref in r["refs"]))
 
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
