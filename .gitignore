@@ -3,6 +3,7 @@ __pycache__/
 state/
 out/
 cache/
+config.json
 *.log
 Thumbs.db
 .DS_Store
